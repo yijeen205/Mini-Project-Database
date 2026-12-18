@@ -1,0 +1,327 @@
+SQL> select file_name from dba_data_files;
+
+FILE_NAME
+--------------------------------------------------------------------------------
+C:\ORACLEXE\ORADATA\XE\USERS.DBF
+C:\ORACLEXE\ORADATA\XE\SYSAUX.DBF
+C:\ORACLEXE\ORADATA\XE\UNDO.DBF
+C:\ORACLEXE\ORADATA\XE\SYSTEM.DBF
+C:\ORACLEXE\ORADATA\XE\INFO123.DBF
+C:\ORACLEXE\ORADATA\XE\SAPSSYSTEM.DBF
+6 rows selected.
+
+SQL> create tablespace Saps_ts
+  2  Datafile'C:\ORACLEXE\ORADATA\XE\saps_system.DBF'
+  3  size 50m
+  4  Autoextend on
+  5  next 10m
+  6  Maxsize 100M;
+create tablespace Saps_ts
+SQL> alter tablespace Saps_ts offline;
+
+Tablespace altered.
+
+SQL> select tablespace_name,status
+  2  from dba_tablespaces;
+
+TABLESPACE_NAME                STATUS
+------------------------------ ---------
+SYSTEM                         ONLINE
+UNDO                           ONLINE
+SYSAUX                         ONLINE
+TEMP                           ONLINE
+USERS                          ONLINE
+NAC_DATA_TS                    ONLINE
+SAPS_TS                        OFFLINE
+
+7 rows selected.
+SQL> select tablespace_name,status
+  2  from dba_tablespaces;
+
+TABLESPACE_NAME                STATUS
+------------------------------ ---------
+SYSTEM                         ONLINE
+UNDO                           ONLINE
+SYSAUX                         ONLINE
+TEMP                           ONLINE
+USERS                          ONLINE
+NAC_DATA_TS                    ONLINE
+SAPS_TS                        ONLINE
+
+7 rows selected.
+SQL> alter tablespace Saps_ts rename to ALSarh_ts;
+
+Tablespace altered.
+SQL> drop tablespace ALSarh_ts;
+SQL> selct tablespace_name,status
+SP2-0734: unknown command beginning "selct tabl..." - rest of line ignored.
+SQL> select tablespace_name,status
+  2  from dba_tablespaces;
+
+TABLESPACE_NAME                STATUS
+------------------------------ ---------
+SYSTEM                         ONLINE
+UNDO                           ONLINE
+SYSAUX                         ONLINE
+TEMP                           ONLINE
+USERS                          ONLINE
+NAC_DATA_TS                    ONLINE
+SAPS_TS                        ONLINE
+
+7 rows selected.
+
+SQL> create table Teachers(
+  2  Teacher_ID number primary key,
+  3  Teacher_Name varchar2(50),
+  4  Phone varchar2(8),
+  5  Email varchar2(100),
+  6  Subject varchar2(50)
+  7  );
+
+Table created.
+
+SQL> desc Teachers;
+ Name                                      Null?    Type
+ ----------------------------------------- -------- ----------------------------
+ TEACHER_ID                                NOT NULL NUMBER
+ TEACHER_NAME                                    VARCHAR2(50)
+ PHONE                                           VARCHAR2(8)
+ EMAIL                                           VARCHAR2(100)
+ SUBJECT                                         VARCHAR2(50)
+
+SQL> create table Teacher_Details(
+  2  Details_ID number primary key,
+  3  Teacher_ID number,
+  4  address varchar2(50),
+  5  salary number,
+  6  constraint fk_teacher
+  7  foreign key(Teacher_ID)
+  8  referances Teachers (Teacher_ID)
+  9  );
+referances Teachers (Teacher_ID)
+*
+ERROR at line 8:
+ORA-00905: missing keyword
+
+
+SQL>  create table Teacher_Details(
+  2  Details_ID number primary key,
+  3  Teacher_ID number,
+  4   address varchar2(50),
+  5  salary number,
+  6  constraint fk_teacher
+  7  foreign key(Teacher_ID)
+  8  Referances Teachers (Teacher_ID)
+  9  );
+Referances Teachers (Teacher_ID)
+*
+ERROR at line 8:
+ORA-00905: missing keyword
+
+
+SQL> create table Teacher_Details(
+  2  Details_ID number primary key,
+  3  Teacher_ID number,
+  4  address varchar2(50),
+  5  salary number,
+  6  constraint fk_teacher
+  7  foreign key(Teacher_ID)
+  8  References Teachers(Teacher_ID)
+  9  );
+
+Table created.
+
+SQL> select * from Teachers;
+
+TEACHER_ID TEACHER_NAME                            PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+       100 Bayan Al Hinai                          99112233
+Bayalhinai@gmail.com
+Mathematics
+
+       101 Fatma Al Harthi                         99223344
+fatalharthi@gmail.com
+Arabic
+
+TEACHER_ID TEACHER_NAME                            PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+
+       102 Sara Al Lawati                          99334455
+Saralaw@gmail.com
+English
+
+       103 Shahad Al Balushi                       99445566
+Salbalushi@gmail.com
+
+TEACHER_ID TEACHER_NAME                            PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+IT
+
+       104 Sundus Al Rawahi                        99556677
+alrawahisu@gmail.com
+Science
+
+       105 Ahlam Al Amri                           99667788
+
+TEACHER_ID TEACHER_NAME                            PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+ahlamamri@gmail.com
+Art
+
+
+6 rows selected.
+
+SQL> Create or replace view Teacher_view as
+  2  select T.Teacher_ID,
+  3  T.Teacher_Name,
+  4  T.Phone,
+  5  T.Email,
+  6  T.Subject
+  7  from Teacher T
+  8  Join Teacher_Details D
+  9  on T.Teacher_ID=D.Teacher_ID;
+from Teacher T
+     *
+ERROR at line 7:
+ORA-00942: table or view does not exist
+
+
+SQL>  Create or replace view Teacher_view as
+  2   select T.Teacher_ID,
+  3  T.Teacher_Name,
+  4  T.Phone,
+  5  T.Email,
+  6  T.Subject
+  7  from Teachers T
+  8  Join Teacher_Details D
+  9  on T.Teacher_ID=D.Teacher_ID;
+
+View created.
+
+SQL> select * from Teacher_view;
+
+TEACHER_ID TEACHER_NAME                                       PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+       100 Bayan Al Hinai                                     99112233
+Bayalhinai@gmail.com
+Mathematics
+
+       101 Fatma Al Harthi                                    99223344
+fatalharthi@gmail.com
+Arabic
+
+TEACHER_ID TEACHER_NAME                                       PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+
+       102 Sara Al Lawati                                     99334455
+Saralaw@gmail.com
+English
+
+       103 Shahad Al Balushi                                  99445566
+Salbalushi@gmail.com
+
+TEACHER_ID TEACHER_NAME                                       PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+IT
+
+       104 Sundus Al Rawahi                                   99556677
+alrawahisu@gmail.com
+Science
+
+       105 Ahlam Al Amri                                      99667788
+
+TEACHER_ID TEACHER_NAME                                       PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+ahlamamri@gmail.com
+Art
+
+
+6 rows selected.
+
+SQL> select * from Teacher_view;
+
+TEACHER_ID TEACHER_NAME                                       PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+       100 Bayan Al Hinai                                     99112233
+Bayalhinai@gmail.com
+Mathematics
+
+       101 Fatma Al Harthi                                    99223344
+fatalharthi@gmail.com
+Arabic
+
+TEACHER_ID TEACHER_NAME                                       PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+
+       102 Sara Al Lawati                                     99334455
+Saralaw@gmail.com
+English
+
+       103 Shahad Al Balushi                                  99445566
+Salbalushi@gmail.com
+
+TEACHER_ID TEACHER_NAME                                       PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+IT
+
+       104 Sundus Al Rawahi                                   99556677
+alrawahisu@gmail.com
+Science
+
+       105 Ahlam Al Amri                                      99667788
+
+TEACHER_ID TEACHER_NAME                                       PHONE
+---------- -------------------------------------------------- --------
+EMAIL
+--------------------------------------------------------------------------------
+SUBJECT
+--------------------------------------------------
+ahlamamri@gmail.com
+Art
+
+
+6 rows selected.
