@@ -1,0 +1,253 @@
+OPTIONS (SKIP=1)
+LOAD DATA
+INFILE 'CLASSES.csv'
+INTO TABLE CLASSES
+APPEND
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+(
+CLASS_ID,
+CLASS_NAME,
+GRADE_LEVEL
+)
+
+
+
+
+
+
+OPTIONS (SKIP=1)
+LOAD DATA
+INFILE 'STUDENTS.csv'
+INTO TABLE STUDENTS
+APPEND
+FIELDS TERMINATED BY ';'
+OPTIONALLY ENCLOSED BY '"'
+(
+STUDENT_ID,
+STUDENT_NAME,
+GRADE_LEVEL,
+CLASS_ID
+)
+
+
+
+
+
+
+
+SQL> CREATE TABLE CLASSES (
+  2      CLASS_ID NUMBER PRIMARY KEY,
+  3      CLASS_NAME VARCHAR2(30),
+  4      GRADE_LEVEL NUMBER
+  5  );
+
+Table created.
+
+
+
+SQL> CREATE TABLE STUDENTS (
+  2      STUDENT_ID VARCHAR2(20) PRIMARY KEY,
+  3      STUDENT_NAME VARCHAR2(100),
+  4      GRADE_LEVEL NUMBER,
+  5      CLASS_ID NUMBER,
+  6      FOREIGN KEY (CLASS_ID) REFERENCES CLASSES(CLASS_ID)
+  7  );
+
+Table created.
+
+
+
+SQL> CREATE OR REPLACE VIEW STUDENT_CLASS_VIEW AS
+  2  SELECT STUDENTS.STUDENT_ID,
+  3         STUDENTS.STUDENT_NAME,
+  4         STUDENTS.GRADE_LEVEL,
+  5         CLASSES.CLASS_NAME
+  6  FROM STUDENTS, CLASSES
+  7  WHERE STUDENTS.CLASS_ID = CLASSES.CLASS_ID;
+
+View created.
+
+SQL> SELECT * FROM STUDENT_CLASS_VIEW;
+
+STUDENT_ID
+--------------------
+STUDENT_NAME
+--------------------------------------------------------------------------------
+GRADE_LEVEL CLASS_NAME
+----------- ------------------------------
+12f234
+ahmed ali
+          2 Class A
+
+12f235
+sara ahmed
+          3 Class C
+
+STUDENT_ID
+--------------------
+STUDENT_NAME
+--------------------------------------------------------------------------------
+GRADE_LEVEL CLASS_NAME
+----------- ------------------------------
+
+12f236
+maryam said
+          6 Class D
+
+12f237
+alaa yahya
+
+STUDENT_ID
+--------------------
+STUDENT_NAME
+--------------------------------------------------------------------------------
+GRADE_LEVEL CLASS_NAME
+----------- ------------------------------
+          8 Class E
+
+
+SQL> SELECT * FROM STUDENT_CLASS_VIEW;
+
+STUDENT_ID
+--------------------
+STUDENT_NAME
+--------------------------------------------------------------------------------
+GRADE_LEVEL CLASS_NAME
+----------- ------------------------------
+12f234
+ahmed ali
+          2 Class A
+
+12f235
+sara ahmed
+          3 Class C
+
+STUDENT_ID
+--------------------
+STUDENT_NAME
+--------------------------------------------------------------------------------
+GRADE_LEVEL CLASS_NAME
+----------- ------------------------------
+
+12f236
+maryam said
+          6 Class D
+
+12f237
+alaa yahya
+
+STUDENT_ID
+--------------------
+STUDENT_NAME
+--------------------------------------------------------------------------------
+GRADE_LEVEL CLASS_NAME
+----------- ------------------------------
+          8 Class E
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SQL> SELECT * FROM CLASSES;
+
+  CLASS_ID CLASS_NAME                     GRADE_LEVEL
+---------- ------------------------------ -----------
+         1 Class A                                  1
+         2 Class B                                  2
+         3 Class C                                  3
+         4 Class D                                  4
+         5 Class E                                  5
+         6 Class F                                 11
+
+6 rows selected.
+
+
+
+SQL> SELECT TABLE_NAME
+  2  FROM USER_TABLES
+  3  WHERE TABLE_NAME IN ('STUDENTS','CLASSES');
+
+TABLE_NAME
+------------------------------
+CLASSES
+STUDENTS
+
+SQL> SELECT * FROM STUDENTS;
+
+STUDENT_ID
+--------------------
+STUDENT_NAME
+--------------------------------------------------------------------------------
+GRADE_LEVEL   CLASS_ID
+----------- ----------
+12f234
+ahmed ali
+          2          1
+
+12f235
+sara ahmed
+          3          3
+
+STUDENT_ID
+--------------------
+STUDENT_NAME
+--------------------------------------------------------------------------------
+GRADE_LEVEL   CLASS_ID
+----------- ----------
+
+12f236
+maryam said
+          6          4
+
+12f237
+alaa yahya
+
+STUDENT_ID
+--------------------
+STUDENT_NAME
+--------------------------------------------------------------------------------
+GRADE_LEVEL   CLASS_ID
+----------- ----------
+          8          5
+
+12f238
+shahad ali
+         11          6
+
+
+
+
+
+GRANT SARH_ROLE TO SARH_USER;
+
+
+CREATE ROLE SARH_ROLE;
+
+
+
+GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW
+TO SARH_ROLE;
+
+
+CREATE PROFILE SARH_PROFILE LIMIT
+    SESSIONS_PER_USER 2
+    FAILED_LOGIN_ATTEMPTS 5;
+
+
+ALTER USER SARH_USER ACCOUNT LOCK;
+
+
+ALTER USER SARH_USER
+PROFILE SARH_PROFILE;
